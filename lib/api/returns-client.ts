@@ -1,5 +1,3 @@
-"use server"
-
 import type { Return } from "@/lib/types/returns"
 import { env } from "@/env"
 
