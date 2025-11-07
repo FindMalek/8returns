@@ -21,13 +21,13 @@ export default function WarehouseReturnsPage() {
   return (
     <main className="flex h-dvh flex-col bg-background">
       {/* Header */}
-      <header className="border-b border-border bg-card p-4 sm:p-6">
-        <h1 className="text-2xl font-bold text-foreground">8Returns</h1>
-        <p className="text-sm text-muted-foreground">Warehouse Inspection</p>
+      <header className="border-b border-border bg-card p-5 sm:p-6 shrink-0">
+        <h1 className="text-3xl sm:text-2xl font-bold text-foreground">8Returns</h1>
+        <p className="text-base sm:text-sm text-muted-foreground mt-1">Warehouse Inspection</p>
       </header>
 
       {/* Main Content */}
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 overflow-y-auto overscroll-contain">
         {showSearch || !returnData ? (
           <SearchOrderDialog open={showSearch} onSubmit={handleSearchSubmit} isLoading={loading} />
         ) : (

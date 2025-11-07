@@ -119,4 +119,19 @@
   body {
     @apply bg-background text-foreground;
   }
+  
+  /* Mobile optimization - prevent zoom on input focus */
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+  
+  /* Touch optimization */
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
 }

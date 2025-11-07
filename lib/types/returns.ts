@@ -1,3 +1,10 @@
+export enum ItemStatus {
+  ARRIVED = "arrived",
+  INSPECTED = "inspected",
+  MISSING = "missing",
+  REGISTERED = "registered",
+}
+
 export interface ReturnItem {
   id: string
   name: string
@@ -7,6 +14,7 @@ export interface ReturnItem {
   condition: string
   is_inspected: boolean
   sku: string
+  status: ItemStatus
 }
 
 export interface Return {

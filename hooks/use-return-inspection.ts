@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from "react"
 import type { Return, ApiError } from "@/lib/types/returns"
+import {ItemStatus} from "@/lib/types/returns"
 
 interface UseReturnInspectionState {
   return: Return | null
@@ -16,12 +17,13 @@ export function useReturnInspection() {
     error: null,
   })
 
-  const fetchReturn = useCallback(async (orderId: string) => {
+  const fetchReturn = useCallback(async (orderNumber: string) => {
     setState({ return: null, loading: true, error: null })
     try {
-      const response = await fetch(`/api/returns/${orderId}`)
+      const response = await fetch(`/api/returns/${encodeURIComponent(orderNumber)}`)
       if (!response.ok) {
-        throw new Error("Failed to fetch return")
+        const errorData = await response.json().catch(() => ({}))
+        throw new Error(errorData.error || "Failed to fetch return")
       }
       const data = await response.json()
       setState({ return: data, loading: false, error: null })
@@ -38,12 +40,14 @@ export function useReturnInspection() {
   }, [])
 
   const inspectItem = useCallback(
-    async (itemId: string) => {
+    async (itemId: string, sku: string, quantity: number) => {
       if (!state.return) return
 
       // Optimistic update
       const updatedItems = state.return.items.map((item) =>
-        item.id === itemId ? { ...item, is_inspected: true } : item,
+        item.id === itemId
+          ? { ...item, is_inspected: true, status: ItemStatus.INSPECTED }
+          : item,
       )
       setState((prev) => ({
         ...prev,
@@ -51,19 +55,34 @@ export function useReturnInspection() {
       }))
 
       try {
-        const response = await fetch(`/api/items/${itemId}`, {
-          method: "PUT",
+        const response = await fetch(`/api/items/${state.return.id}`, {
+          method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ is_inspected: true }),
+          body: JSON.stringify({
+            items: [
+              {
+                sku,
+                quantity,
+                status: ItemStatus.INSPECTED,
+              },
+            ],
+          }),
         })
 
         if (!response.ok) {
+          const errorData = await response.json().catch(() => ({}))
           // Revert optimistic update on error
           setState((prev) => ({
             ...prev,
             return: state.return,
-            error: { message: "Failed to mark item as inspected", status: 500 },
+            error: {
+              message: errorData.error || "Failed to mark item as inspected",
+              status: response.status,
+            },
           }))
+        } else {
+          // Refresh return data to get latest state
+          await fetchReturn(state.return.order_number)
         }
       } catch (err) {
         setState((prev) => ({
@@ -76,7 +95,7 @@ export function useReturnInspection() {
         }))
       }
     },
-    [state.return],
+    [state.return, fetchReturn],
   )
 
   return {

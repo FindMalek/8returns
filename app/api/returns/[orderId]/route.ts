@@ -6,13 +6,22 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     const { orderId } = await params
 
     if (!orderId) {
-      return NextResponse.json({ error: "Order ID is required" }, { status: 400 })
+      return NextResponse.json({ error: "Order number is required" }, { status: 400 })
     }
 
-    const returnData = await returnsClient.getReturn(orderId)
+    // Search by order number using the query parameter
+    const returnData = await returnsClient.searchReturnByOrderNumber(orderId)
+    
+    if (!returnData) {
+      return NextResponse.json({ error: "Return not found" }, { status: 404 })
+    }
+
     return NextResponse.json(returnData)
-  } catch (error) {
-    console.error("[v0] Error fetching return:", error)
-    return NextResponse.json({ error: "Failed to fetch return details" }, { status: 500 })
+  } catch (error: any) {
+    console.error("[API] Error fetching return:", error)
+    return NextResponse.json(
+      { error: error.message || "Failed to fetch return details", status: error.status || 500 },
+      { status: error.status || 500 }
+    )
   }
 }

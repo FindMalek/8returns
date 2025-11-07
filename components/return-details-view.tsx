@@ -11,7 +11,7 @@ interface ReturnDetailsViewProps {
   returnData: Return
   loading: boolean
   error: ApiError | null
-  onInspectItem: (itemId: string) => Promise<void>
+  onInspectItem: (itemId: string, sku: string, quantity: number) => Promise<void>
   onBackToSearch: () => void
 }
 
@@ -23,10 +23,14 @@ export default function ReturnDetailsView({
   onBackToSearch,
 }: ReturnDetailsViewProps) {
   return (
-    <div className="mx-auto max-w-2xl px-4 py-6">
+    <div className="mx-auto max-w-2xl px-4 sm:px-6 py-6 sm:py-8">
       {/* Back Button */}
-      <Button variant="ghost" onClick={onBackToSearch} className="mb-4 h-10 pl-0">
-        <ArrowLeft className="mr-2 h-5 w-5" />
+      <Button
+        variant="ghost"
+        onClick={onBackToSearch}
+        className="mb-4 sm:mb-6 h-12 sm:h-10 pl-0 text-base sm:text-sm touch-manipulation"
+      >
+        <ArrowLeft className="mr-2 h-6 w-6 sm:h-5 sm:w-5" />
         Back to Search
       </Button>
 
